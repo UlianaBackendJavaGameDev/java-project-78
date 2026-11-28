@@ -14,21 +14,19 @@ public class MapSchema extends BaseSchema<Map<String, ?>> {
     return this;
   }
 
-  // ВОТ ОНА — ВОЛШЕБНАЯ СИГНАТУРА
-  // Мы не используем <T> в сигнатуре метода, а используем <?> прямо в Map
+  // Принимаем сырой Map, как в тестах
   @SuppressWarnings({"unchecked", "rawtypes"})
-  public MapSchema shape(Map<String, ? extends BaseSchema<?>> schemas) {
+  public MapSchema shape(Map<String, BaseSchema> schemas) {
     addCheck(
         "shape",
         value -> {
-          for (Map.Entry<String, ? extends BaseSchema<?>> entry : schemas.entrySet()) {
+          // Явно приводим к Map.Entry с сырым типом, чтобы не было ошибок
+          for (Map.Entry<String, BaseSchema> entry : schemas.entrySet()) {
             String key = entry.getKey();
-            BaseSchema<?> schema = entry.getValue();
+            BaseSchema schema = entry.getValue();
 
-            // Приводим к сырому типу, чтобы isValid(Object) сработал
-            BaseSchema rawSchema = schema;
-
-            if (!rawSchema.isValid(value.get(key))) {
+            // Сырой тип schema -> isValid(Object) -> компилируется
+            if (!schema.isValid(value.get(key))) {
               return false;
             }
           }
