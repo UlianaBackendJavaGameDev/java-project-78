@@ -14,24 +14,25 @@ public class MapSchema extends BaseSchema<Map<String, ?>> {
     return this;
   }
 
-  // Сырой тип BaseSchema в параметре - это ключ к успеху
+  // Принимаем ровно то, что передаёт тест (сырой BaseSchema)
+  @SuppressWarnings({"unchecked", "rawtypes"})
   public MapSchema shape(Map<String, BaseSchema> schemas) {
     addCheck(
-        "shape",
-        value -> {
-          for (Map.Entry<String, BaseSchema> entry : schemas.entrySet()) {
-            String key = entry.getKey();
+            "shape",
+            value -> {
+              // Явно приводим к Map.Entry с сырым типом, чтобы компилятор не искал дженерики
+              for (Map.Entry<String, BaseSchema> entry : schemas.entrySet()) {
+                String key = entry.getKey();
+                BaseSchema schema = entry.getValue();
 
-            // Здесь тоже сырой тип, чтобы компилятор не ругался на Object
-            BaseSchema schema = entry.getValue();
-
-            // Теперь передача Object в isValid пройдет без ошибок
-            if (!schema.isValid(value.get(key))) {
-              return false;
-            }
-          }
-          return true;
-        });
+                // Теперь schema — это сырой тип, его isValid принимает Object.
+                // Передаём value.get(key), и это скомпилируется без ошибок!
+                if (!schema.isValid(value.get(key))) {
+                  return false;
+                }
+              }
+              return true;
+            });
     return this;
   }
 }

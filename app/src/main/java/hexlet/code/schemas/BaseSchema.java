@@ -16,8 +16,6 @@ public abstract class BaseSchema<T> {
     if (value == null) {
       return !required;
     }
-
-    // Проверяем все добавленные предикаты
     for (Predicate<T> check : checks.values()) {
       if (!check.test(value)) {
         return false;
