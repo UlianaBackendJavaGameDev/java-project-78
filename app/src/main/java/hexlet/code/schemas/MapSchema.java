@@ -1,8 +1,10 @@
 package hexlet.code.schemas;
 
+import java.util.HashMap;
 import java.util.Map;
 
 public class MapSchema extends BaseSchema<Map<String, ?>> {
+
 
   public MapSchema required() {
     this.required = true;
@@ -14,25 +16,20 @@ public class MapSchema extends BaseSchema<Map<String, ?>> {
     return this;
   }
 
-  // МАГИЯ: Принимаем любой Map, даже сырой, без дженериков
-  @SuppressWarnings({"unchecked", "rawtypes"})
-  public MapSchema shape(Map schemas) {
-    addCheck(
-        "shape",
-        value -> {
-          // Приводим к Map.Entry с сырыми типами, чтобы не было ошибок
-          for (Object obj : schemas.entrySet()) {
-            Map.Entry entry = (Map.Entry) obj;
-            String key = (String) entry.getKey();
-            BaseSchema schema = (BaseSchema) entry.getValue();
 
-            // Вызываем isValid, передавая Object. Сырой тип это проглотит.
-            if (!schema.isValid(value.get(key))) {
-              return false;
-            }
-          }
-          return true;
-        });
+  public <T> MapSchema shape(Map<String, BaseSchema<T>> schemas) {
+    addCheck(
+            "shape",
+            value -> {
+              for (Map.Entry<String, BaseSchema<T>> entry : schemas.entrySet()) {
+                String key = entry.getKey();
+                BaseSchema<T> schema = entry.getValue();
+                if (!schema.isValid((T) value.get(key))) { // <--- ЗДЕСЬ БУДЕТ ОШИБКА
+                  return false;
+                }
+              }
+              return true;
+            });
     return this;
   }
 }
