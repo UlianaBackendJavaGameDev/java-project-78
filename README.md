@@ -22,7 +22,28 @@ cd java-project-78
 
 ## Использование
 
-<!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
+
+Библиотека предоставляет fluent-интерфейс для создания схем валидации данных.
+
+### Пример валидации строки
+
+```java
+import hexlet.code.Validator;
+import hexlet.code.schemas.StringSchema;
+
+public class Example {
+    public static void main(String[] args) {
+        Validator v = new Validator();
+
+        StringSchema schema = v.string()
+            .required()
+            .minLength(5);
+
+        System.out.println(schema.isValid("Hexlet")); // true
+        System.out.println(schema.isValid("Hex"));    // false
+        System.out.println(schema.isValid(null));     // false
+    }
+}
 
 ---
 
